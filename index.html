@@ -164,7 +164,54 @@
     outline:2px solid var(--accent); outline-offset:2px;
   }
   .navcta{display:flex; gap:.6em; align-items:center;}
-  @media (max-width:900px){ .navlinks{display:none;} }
+  .nav-toggle{
+    display:none; align-items:center; justify-content:center;
+    width:40px; height:40px; border-radius:8px; border:1px solid var(--border);
+    background:var(--surface); color:var(--text); cursor:pointer; flex-shrink:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .nav-toggle:hover{border-color:var(--accent); color:var(--accent);}
+  .nav-toggle svg{display:block;}
+  .nav-toggle .icon-close{display:none;}
+  .nav-toggle[aria-expanded="true"] .icon-open{display:none;}
+  .nav-toggle[aria-expanded="true"] .icon-close{display:block;}
+
+  .mobile-menu{
+    display:none;
+    max-height:0; overflow:hidden;
+    border-bottom:1px solid transparent;
+    transition:max-height .32s ease, border-color .32s ease;
+  }
+  .mobile-menu.is-open{
+    max-height:520px; border-bottom-color:var(--border);
+  }
+  .mobile-menu-inner{
+    padding:6px clamp(20px,4vw,48px) 22px; max-width:1180px; margin:0 auto;
+    display:flex; flex-direction:column; gap:4px;
+  }
+  .mobile-menu a.mobile-link{
+    text-decoration:none; color:var(--text); font-size:1rem; font-weight:500;
+    padding:12px 4px; border-top:1px solid var(--border);
+  }
+  .mobile-menu a.mobile-link:first-child{border-top:none;}
+  .mobile-menu .mobile-cta{
+    display:flex; flex-direction:column; gap:.6em; margin-top:14px;
+  }
+
+  @media (max-width:900px){
+    .navlinks{display:none;}
+    .navcta .btn-ghost{display:none;}
+    .nav-toggle{display:flex;}
+    .mobile-menu{display:block;}
+  }
+  @media (min-width:901px){
+    .mobile-menu{display:none !important;}
+  }
+  @media (max-width:400px){
+    .brand{font-size:1rem;}
+    .navcta{gap:.4em;}
+    .navcta .btn-primary{padding:.6em 1em; font-size:.78rem;}
+  }
 
   .btn{
     display:inline-flex; align-items:center; justify-content:center; gap:.5em;
@@ -476,7 +523,24 @@
       <a class="btn btn-ghost btn-sm" href="#contato">Falar com vendas</a>
       <a class="btn btn-primary btn-sm" href="#servidores">Fazer orçamento</a>
     </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileMenu">
+      <svg class="icon-open" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <svg class="icon-close" width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
   </nav>
+  <div class="mobile-menu" id="mobileMenu">
+    <div class="mobile-menu-inner">
+      <a class="mobile-link" href="#servidores">Servidores dedicados</a>
+      <a class="mobile-link" href="#hardware">Hardware</a>
+      <a class="mobile-link" href="#datacenters">Data centers</a>
+      <a class="mobile-link" href="#comparativo">Comparativo</a>
+      <a class="mobile-link" href="#faq">FAQ</a>
+      <div class="mobile-cta">
+        <a class="btn btn-ghost btn-block" href="#contato">Falar com vendas</a>
+        <a class="btn btn-primary btn-block" href="#servidores">Fazer orçamento</a>
+      </div>
+    </div>
+  </div>
 </header>
 
 <section class="hero">
@@ -1079,6 +1143,34 @@
   }
   if(counters.length){
     setTimeout(runCounters, 250);
+  }
+
+  /* mobile menu */
+  var navToggle = document.getElementById('navToggle');
+  var mobileMenu = document.getElementById('mobileMenu');
+  if(navToggle && mobileMenu){
+    function closeMenu(){
+      mobileMenu.classList.remove('is-open');
+      navToggle.setAttribute('aria-expanded', 'false');
+      navToggle.setAttribute('aria-label', 'Abrir menu');
+    }
+    function openMenu(){
+      mobileMenu.classList.add('is-open');
+      navToggle.setAttribute('aria-expanded', 'true');
+      navToggle.setAttribute('aria-label', 'Fechar menu');
+    }
+    navToggle.addEventListener('click', function(){
+      if(mobileMenu.classList.contains('is-open')) closeMenu(); else openMenu();
+    });
+    mobileMenu.querySelectorAll('a').forEach(function(a){
+      a.addEventListener('click', closeMenu);
+    });
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape') closeMenu();
+    });
+    window.addEventListener('resize', function(){
+      if(window.innerWidth > 900) closeMenu();
+    });
   }
 })();
 </script>
